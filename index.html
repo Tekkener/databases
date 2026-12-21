@@ -272,6 +272,19 @@
          color: #78909c;
          font-size: .85em
       }
+
+      .qq {
+         background: var(--p);
+         border-left: 4px solid var(--o);
+         padding: 8px 14px;
+         margin: 8px 0 12px;
+         text-align: left;
+         font-size: .93em
+      }
+
+      .qq ul {
+         margin: 4px 0 6px 18px
+      }
    </style>
 </head>
 
@@ -2411,6 +2424,20 @@ WHERE salary = (SELECT MAX(salary) FROM dataflair_emp1
          </div>
          <div class="qa">
             <h3>امتحان 1/2023 | Q1) الشركات والمنتجات والعملاء والطلبات</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>Consider the following requirements list:<ul>
+                  <li>Manufacturers have a name (assumed unique), an address, and a phone number.</li>
+                  <li>Products have a model number and a type (e.g. television set). Each product is made by one
+                     manufacturer, and different manufacturers may have different products with the same model number.
+                     However, no manufacturer would have two products with the same model number.</li>
+                  <li>Customers are identified by their unique social security number. They have email addresses and
+                     physical addresses. Several customers may live at the same (physical) address, but no two customers
+                     have the same email address.</li>
+                  <li>An order has a unique order number and a date. An order is placed by one customer. For each order
+                     there are one or more products ordered, and a quantity for each product on the order.</li>
+               </ul><b>a)</b> Design an ER model to capture the above requirements. State any assumptions you have that
+               affect your design. Make sure cardinalities and primary keys are clear.<br><b>b)</b> Convert this ER
+               model to a relational schema diagram, showing the relation schemas and primary and foreign keys for each
+               relation.</div>
             <div class="figs">
                <h4>رسم الـ ERD ثم رسم الـ Relational Schema</h4>
                <div class="w"><svg viewBox="0 202 1000 416" style="min-width:1000px;max-width:1000px" role="img"
@@ -2559,6 +2586,15 @@ Order_Product(order_no FK, model_no, mname, quantity)
          </div>
          <div class="qa">
             <h3>امتحان 1/2023 | Q1-2) relational algebra</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>Consider a database with the following schema:
+               STUDENT(<u>SNO</u>, SNAME, DEPT), ENROLL(<u>CNO, SNO</u>, GRADE), COURSE(<u>CNO</u>, DEPT),
+               PREREQ(<u>CNO, PNO</u>). Write relational algebra expressions for the following queries.<ul>
+                  <li>Find the names of all the students enrolled in course CSE 562.</li>
+                  <li>Find the names, department and degree of all the students who enrolled in course CSE531 or CSE562.
+                  </li>
+                  <li>For each student, find the course in which he obtained the highest degree.</li>
+               </ul>
+            </div>
             <pre>STUDENT(SNO,SNAME,DEPT) ENROLL(CNO,SNO,GRADE) COURSE(CNO,DEPT) PREREQ(CNO,PNO)</pre>
             <p><b>a)</b> نربط ENROLL بـ STUDENT ونفلتر على المقرر ونعمل projection للاسم.</p>
             <pre>π SNAME ( σ CNO='CSE562' ( STUDENT ⋈ ENROLL ) )</pre>
@@ -2573,6 +2609,17 @@ Order_Product(order_no FK, model_no, mname, quantity)
          </div>
          <div class="qa">
             <h3>امتحان 1/2023 | Q2-1) SQL</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>Consider the relations: Student(snum, sname, major,
+               level, age), Class(name, meets_at, room, fid), Enrolled(snum, cname), Faculty(fid, fname, deptid). Write
+               the following queries in SQL. No duplicates should be printed in any of the answers.<ul>
+                  <li>Find the names of all Juniors (level = JR) who are enrolled in a class taught by faculty name = I.
+                     Teach.</li>
+                  <li>Find the age of the oldest student who is either a History major or enrolled in a course taught by
+                     I. Teach.</li>
+                  <li>Find the names of all classes that either meet in room R128 or have five or more students
+                     enrolled.</li>
+               </ul>
+            </div>
             <pre>a) SELECT DISTINCT S.sname
    FROM Student S, Enrolled E, Class C, Faculty F
    WHERE S.snum=E.snum AND E.cname=C.name AND C.fid=F.fid
@@ -2595,6 +2642,11 @@ c) SELECT DISTINCT C.name FROM Class C
          </div>
          <div class="qa">
             <h3>امتحان 1/2023 | Q2-2) هل الـ schedule serializable؟</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>Consider two transactions: T1: R(A), W(A), R(B), W(B),
+               Commit &nbsp;&nbsp; T2: R(B), R(C), W(C), W(B), Commit.<br>Consider the following interleaved schedule:
+               RT1(A), RT2(B), RT2(C), WT1(A), RT1(B), WT1(B), WT2(C), WT2(B), CommitT1, CommitT2.<br>Is the schedule
+               serializable? If you claim yes, write an equivalent serial (non-interleaved) execution of the two
+               transactions. If you claim no, explain why it is not serializable.</div>
             <pre>T1: R(A) W(A) R(B) W(B)      T2: R(B) R(C) W(C) W(B)
 S: R1(A) R2(B) R2(C) W1(A) R1(B) W1(B) W2(C) W2(B) C1 C2</pre>
             <ol>
@@ -2608,6 +2660,15 @@ S: R1(A) R2(B) R2(C) W1(A) R1(B) W1(B) W2(C) W2(B) C1 C2</pre>
          </div>
          <div class="qa">
             <h3>امتحان 1/2023 | Q2-3) الـ recovery من الـ log</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>Consider a simple checkpointing protocol and the
+               following set of operations in the log: {(start, T4); (write, T4, y, 2, 3); (start, T1); (commit, T4);
+               (write, T1, z, 5, 7); (checkpoint); (start, T2); (write, T2, x, 1, 9); (commit, T2); (start, T3); (write,
+               T3, z, 7, 2)}. If a crash happens now and the system tries to recover using both undo and redo
+               operations:<ul>
+                  <li>what are the contents of the undo list and the redo list?</li>
+                  <li>What are the operations that will write in the log file during the recovery process?</li>
+               </ul>
+            </div>
             <pre>start T4; write T4,y,2,3; start T1; commit T4; write T1,z,5,7;
 checkpoint; start T2; write T2,x,1,9; commit T2; start T3; write T3,z,7,2   ← crash</pre>
             <ol>
@@ -2626,6 +2687,16 @@ redo T2: x = 9   (new value)</pre>
          </div>
          <div class="qa">
             <h3>امتحان 11/2024 (L2) | Q1) ERD الجامعة</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>Design an ER model for the university database
+               application considering the following requirements:<ul>
+                  <li>A university has many departments.</li>
+                  <li>Each department has multiple instructors (one person is HOD). Here the HOD refers to the head of
+                     department.</li>
+                  <li>An instructor belongs to only one department.</li>
+                  <li>Each department offers multiple courses, each subject is taught by a single instructor.</li>
+                  <li>A student may enroll for many courses offered by different departments.</li>
+               </ul>2) Convert the ER model that you created in problem 1 to a relational schema diagram, showing the
+               relation schemas and primary and foreign keys for each relation.</div>
             <div class="figs">
                <h4>رسم الـ ERD ثم رسم الـ Relational Schema</h4>
                <div class="w"><svg viewBox="0 32 1100 466" style="min-width:1100px;max-width:1100px" role="img"
@@ -2846,6 +2917,21 @@ Enrolls(s_id FK, c_id FK)   PK(s_id, c_id)</pre>
          </div>
          <div class="qa">
             <h3>امتحان 11/2024 (3rd) | Q1) مكتب التسجيل (registrar)</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>A university registrar's office maintains data about
+               the following entities: (a) courses, including number, title, credits, syllabus, and prerequisites; (b)
+               course offerings, including course number, year, semester, section number, instructor(s), timings, and
+               classroom; (c) students, including student-id, name, and program; and (d) instructors, including
+               identification number, name, department, and title. Further, the enrollment of students in courses and
+               grades awarded to students in each course they are enrolled for must be appropriately modeled.<ul>
+                  <li>Design an ER model to capture the above requirements. State any assumptions you have that affect
+                     your design. Make sure cardinalities and primary keys are clear.</li>
+                  <li>Convert this ER model to a relational schema diagram, showing the relation schemas and primary and
+                     foreign keys for each relation.</li>
+                  <li>Write the relational algebra expression: for each student, find the student name and the course
+                     number in which he achieved the highest degree.</li>
+                  <li>Convert the relational algebra expression in (c) to the SQL query.</li>
+               </ul>
+            </div>
             <div class="figs">
                <h4>رسم الـ ERD ثم رسم الـ Relational Schema</h4>
                <div class="w"><svg viewBox="0 12 1300 466" style="min-width:1300px;max-width:1300px" role="img"
@@ -3049,6 +3135,19 @@ WHERE E.grade = (SELECT MAX(E2.grade) FROM Enrolls E2
          </div>
          <div class="qa">
             <h3>امتحان 1/2025 (L2) | Q1) SQL على Emp / Works / Dept</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>Consider the following relational schema. An employee
+               can work in more than one department; the pct_time field of the Works relation shows the percentage of
+               time that a given employee works in a given department.<br>Emp(<u>eid</u>: integer, ename: string, age:
+               integer, salary: real)<br>Works(<u>eid</u>: integer, <u>did</u>: integer, pct_time:
+               integer)<br>Dept(<u>did</u>: integer, dname: string, budget: real, managerid: integer)<br>Write the
+               following queries in SQL:<ul>
+                  <li>Find the names and ages of each employee who works in the Hardware department or the Software
+                     department.</li>
+                  <li>Find the name of each employee whose salary exceeds the budget of all of the departments that he
+                     or she works in.</li>
+                  <li>Find the name of managers who manage the departments with the largest budgets.</li>
+               </ul>
+            </div>
             <pre>1) SELECT DISTINCT E.ename, E.age
    FROM Emp E, Works W, Dept D
    WHERE E.eid=W.eid AND W.did=D.did AND D.dname IN ('Hardware','Software');
@@ -3071,6 +3170,8 @@ WHERE E.grade = (SELECT MAX(E2.grade) FROM Enrolls E2
          </div>
          <div class="qa">
             <h3>امتحان 1/2025 (Commerce) | Q1) مكونات الـ ER model</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>What are the components of the Entity Relationship (ER)
+               model? (10 marks)</div>
             <div class="w">
                <table dir="ltr">
                   <tr>
@@ -3102,6 +3203,24 @@ WHERE E.grade = (SELECT MAX(E2.grade) FROM Enrolls E2
          </div>
          <div class="qa">
             <h3>امتحان 1/2025 (3rd) | Q1) البرامج والمقررات والطلبة</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>The university database stores details about university
+               students, courses, the semester a student took a particular course (and his mark and grade if he
+               completed it), and what degree program each student is enrolled in. Consider the following requirements
+               list:<ul>
+                  <li>The university offers multiple programs, each consisting of one or more courses.</li>
+                  <li>A student is required to enrol in a program and takes the courses included in that program.</li>
+                  <li>Each program is defined by its name, a unique program identifier, the total credit points needed
+                     for graduation, and the year it started.</li>
+                  <li>A course is characterized by its name, a unique course identifier, its credit point value, and the
+                     year it began.</li>
+                  <li>Students have a surname, a student identifier, a date of birth, and the year they first enrolled.
+                  </li>
+                  <li>When a student enrolls in a course, the year and semester of enrollment are documented. Upon
+                     completion, a grade (e.g. A or B) and a mark (e.g. 60 percent) are recorded.</li>
+                  <li>Each course within a program is organized by year (e.g. year 1) and semester (e.g. semester 1).
+                  </li>
+               </ul>Design an ER model to capture the above requirements. State any assumptions you have that affect
+               your design. Make sure cardinalities and primary keys are clear.</div>
             <div class="figs">
                <h4>رسم الـ ERD ثم رسم الـ Relational Schema</h4>
                <div class="w"><svg viewBox="0 42 1100 576" style="min-width:1100px;max-width:1100px" role="img"
@@ -3265,6 +3384,18 @@ Takes(student_id FK, course_id FK, enrol_year, enrol_semester, grade, mark)
          </div>
          <div class="qa">
             <h3>امتحان 1/2025 (3rd) | Q2) SQL على الشركة</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>The following relations keep track of a company
+               information:<br>EMPLOYEE(Fname, Minit, Lname, <u>Ssn</u>, Bdate, Address, Sex, Salary, Super_ssn,
+               Dno)<br>DEPARTMENT(Dname, <u>Dnumber</u>, Mgr_ssn, Mgr_start_date)<br>DEPT_LOCATIONS(<u>Dnumber,
+                  Dlocation</u>)<br>PROJECT(Pname, <u>Pnumber</u>, Plocation, Dnum)<br>WORKS_ON(<u>Essn, Pno</u>,
+               Hours)<br>DEPENDENT(<u>Essn, Dependent_name</u>, Sex, Bdate, Relationship)<br>Write the following queries
+               in SQL:<ul>
+                  <li>Retrieve the names of all employees in department 5 who work more than 10 hours per week on the
+                     ProductX project.</li>
+                  <li>List the names of all employees who have a dependent with the same first name as themselves.</li>
+                  <li>Find the names of all employees who are directly supervised by 'Franklin Wong'.</li>
+               </ul>
+            </div>
             <pre>a) SELECT E.Fname, E.Lname
    FROM EMPLOYEE E, WORKS_ON W, PROJECT P
    WHERE E.Dno=5 AND E.Ssn=W.Essn AND W.Pno=P.Pnumber
@@ -3285,6 +3416,20 @@ c) SELECT E.Fname, E.Lname
          </div>
          <div class="qa">
             <h3>امتحان 5/2025 (AI) | Q1) الـ relational expressions على User / Occupation / City</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>Consider the following relations:
+               Occupation(OccupationId, OccupationName): 1 Software Engineer, 2 Accountant, 3 Pharmacist, 4 Library
+               Assistant. City(CityId, CityName): 1 Halifax, 2 Calgary, 3 Boston, 4 New York, 5 Toronto. User(Id, Name,
+               Age, Gender, OccupationId, CityId): (1, John, 25, Male, 1, 3), (2, Sara, 20, Female, 3, 4), (3, Victor,
+               31, Male, 2, 5), (4, Jane, 27, Female, 1, 3).<br>Solve the following relational expressions for the above
+               relations (show the resulting relation as a table), and write SQL statements for each relational
+               expression:<ul>
+                  <li>π Name ( σ Age&gt;25 (User) )</li>
+                  <li>σ Id&gt;2 ∨ Age!=31 (User)</li>
+                  <li>σ User.OccupationId=Occupation.OccupationId (User × Occupation)</li>
+                  <li>User ⋈ Occupation ⋈ City</li>
+                  <li>π Name,Gender ( σ CityName="Boston" (User ⋈ City) )</li>
+               </ul>
+            </div>
             <p>User(Id, Name, Age, Gender, OccupationId, CityId)، وبياناته: John 25 (occ 1, city 3)، Sara 20 (3, 4)،
                Victor 31 (2, 5)، Jane 27 (1, 3).</p>
             <p><b>a) π Name(σ Age>25(User))</b>: نفلتر الأول (Victor 31 و Jane 27) وبعدين نطلّع الاسم.</p>
@@ -3463,6 +3608,18 @@ WHERE C.CityName = 'Boston';</pre>
          </div>
          <div class="qa">
             <h3>امتحان 11/2025 (L2) | Q1) ERD المبيعات</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>Design an ER model for the database application
+               considering the following requirements:<ul>
+                  <li>A salesperson may manage many other salespeople. A salesperson is managed by only one salesperson.
+                     A salesperson can be an agent for many customers.</li>
+                  <li>A customer is managed by one salesperson. A customer can place many orders. An order can be placed
+                     by one customer. An order lists many inventory items. An inventory item may be listed on many
+                     orders. An inventory item is assembled from many parts. A part may be assembled into many inventory
+                     items.</li>
+                  <li>Many employees assemble an inventory item from many parts.</li>
+                  <li>A supplier supplies many parts. A part may be supplied by many suppliers.</li>
+               </ul>
+            </div>
             <div class="figs">
                <h4>رسم الـ ERD ثم رسم الـ Relational Schema</h4>
                <div class="w"><svg viewBox="0 32 1000 606" style="min-width:1000px;max-width:1000px" role="img"
@@ -3726,6 +3883,17 @@ Supplies(supp_id FK, part_no FK)                PK(both)</pre>
          </div>
          <div class="qa">
             <h3>امتحان 1/2026 (L2) | Q1) Customer / Buys / Product</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>Consider the following schema (keys are underlined):
+               Customer(<u>cid</u>, cname, age, gender), Buys(<u>cid, pid</u>), Product(<u>pid</u>, name, type, mfgr,
+               price).<ul>
+                  <li>Write the following query in relational algebra: "Find the names of all customers who have
+                     purchased products manufactured by Sears."</li>
+                  <li>Write the following query in SQL: "Find the names of all customers who have purchased the second
+                     most expensive product."</li>
+                  <li>Write the following query in SQL: "Find the names of all customers who have purchased all
+                     products."</li>
+               </ul>
+            </div>
             <pre>1) π cname ( σ mfgr='Sears' ( Customer ⋈ Buys ⋈ Product ) )
 
 2) SELECT DISTINCT C.cname
@@ -3747,6 +3915,13 @@ Supplies(supp_id FK, part_no FK)                PK(both)</pre>
          </div>
          <div class="qa">
             <h3>امتحان 1/2026 (3rd) | Q1) تحويل ER → relational + المشاكل</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>Map the following ER models into relational
+               model:<br><b>a)</b> (figure) STUDENT (attributes stName, stNo) —M— enroll (attribute date) —N— SUBJECT
+               (attributes sName, sCode [key]).<br><b>b)</b> (figure) Department (attributes DeptName, DeptNo [key]) —1—
+               Has (attribute year) —N— staff (attributes sName, sCode [key]).<br><b>c)</b> Transaction T1 reads X, T2
+               writes X, then T1 writes X. What problem occurs?<br><b>d)</b> Transaction T1 reads the same data item
+               twice and gets different values. What anomaly is this?<br><span class="n" dir="rtl">الشكلين (a) و(b)
+                  وصفتهم من صورة الامتحان.</span></div>
             <div class="figs">
                <h4>(a) ER ثم الـ schema</h4>
                <div class="w"><svg viewBox="0 102 900 201" style="min-width:900px;max-width:900px" role="img"
@@ -3875,6 +4050,24 @@ Staff(sCode PK, sName, year, DeptNo FK-&gt;Department)</pre>
          </div>
          <div class="qa">
             <h3>امتحان 11/2026 (3rd) | Q1) نظام المستشفى</h3>
+            <div class="qq" dir="ltr"><b>نص السؤال (Question)</b>A hospital wants to develop a Hospital Management
+               System to organize and manage its daily operations. The system should maintain information about
+               patients, doctors, departments, appointments, and prescriptions.<ul>
+                  <li>Each patient is identified by a unique Patient_ID and has a name, date of birth, gender, address,
+                     and phone number. Each doctor is identified by a unique Doctor_ID and has a name, specialization,
+                     and phone number. The hospital consists of several departments, where each department has a unique
+                     Department_ID, department name, and location. Each department employs several doctors, but each
+                     doctor works in only one department.</li>
+                  <li>Patients can book multiple appointments with different doctors, while each appointment is
+                     associated with only one patient and one doctor. Each appointment has a unique Appointment_ID,
+                     date, time, and status. Doctors can issue multiple prescriptions to patients, but each prescription
+                     is issued by only one doctor and belongs to only one patient. Each prescription has a unique
+                     Prescription_ID, prescription date, and medication details.</li>
+               </ul><b>a)</b> Design an ER model to capture the above requirements. State any assumptions you have that
+               affect your design. Make sure cardinalities and primary keys are clear.<br><b>b)</b> Convert this ER
+               model to a relational schema diagram, showing the relation schemas and primary and foreign keys for each
+               relation.<br><b>c)</b> Write the relational algebra expression to find the names of patients who have
+               appointments with doctors working in the Surgery department.</div>
             <div class="figs">
                <h4>رسم الـ ERD ثم رسم الـ Relational Schema</h4>
                <div class="w"><svg viewBox="0 67 1260 601" style="min-width:1260px;max-width:1260px" role="img"
