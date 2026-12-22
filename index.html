@@ -332,6 +332,9 @@
          #theme { display: none }
          pre, :root[data-theme="light"] pre { background: #f4f5f9; color: #1a1d2e }
       }
+      .dl { display: block; margin: 8px 0 4px auto; padding: 3px 12px; font: 600 13px Tahoma, sans-serif; direction: ltr;
+         color: var(--nl); background: var(--p); border: 1px solid var(--l); border-radius: 6px; cursor: pointer }
+      @media print { .dl { display: none } }
    </style>
 </head>
 
@@ -4372,6 +4375,51 @@ Prescription(Prescription_ID PK, Prescription_Date, Medication_Details,
          </div>
       </section>
    </main>
+<script>
+document.querySelectorAll('svg').forEach(function (svg, i) {
+   if (!svg.querySelector('rect, ellipse, polygon')) return;
+   var btn = document.createElement('button');
+   btn.type = 'button'; btn.className = 'dl'; btn.textContent = '⬇ SVG';
+   svg.parentNode.insertBefore(btn, svg);
+   btn.onclick = function () {
+      var copy = svg.cloneNode(true);
+      var from = [svg].concat([].slice.call(svg.querySelectorAll('*')));
+      var to = [copy].concat([].slice.call(copy.querySelectorAll('*')));
+      var props = ['fill','stroke','stroke-width','stroke-dasharray','font-family','font-size','font-weight','text-anchor','dominant-baseline','text-decoration','direction'];
+      from.forEach(function (el, k) {
+         var cs = getComputedStyle(el);
+         props.forEach(function (p) { to[k].style.setProperty(p, cs.getPropertyValue(p)); });
+      });
+      /* arrow heads defined in another drawing */
+      var defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+      from.forEach(function (el) {
+         ['marker-start','marker-mid','marker-end'].forEach(function (a) {
+            var m = /#([^"')]+)/.exec(getComputedStyle(el).getPropertyValue(a));
+            if (!m || copy.querySelector('[id="' + m[1] + '"]') || defs.querySelector('[id="' + m[1] + '"]')) return;
+            var src = document.getElementById(m[1]), c = src.cloneNode(true);
+            var s = [src].concat([].slice.call(src.querySelectorAll('*'))), d = [c].concat([].slice.call(c.querySelectorAll('*')));
+            s.forEach(function (x, k) { d[k].style.fill = getComputedStyle(x).fill; d[k].style.stroke = getComputedStyle(x).stroke; });
+            defs.appendChild(c);
+         });
+      });
+      copy.insertBefore(defs, copy.firstChild);
+      var vb = svg.viewBox.baseVal, box = vb && vb.width ? vb : svg.getBBox();
+      copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      copy.setAttribute('viewBox', [box.x, box.y, box.width, box.height].join(' '));
+      copy.setAttribute('width', box.width); copy.setAttribute('height', box.height);
+      copy.style.maxWidth = 'none'; copy.style.minWidth = '0';
+      var bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bg.setAttribute('x', box.x); bg.setAttribute('y', box.y);
+      bg.setAttribute('width', box.width); bg.setAttribute('height', box.height);
+      bg.setAttribute('fill', getComputedStyle(document.documentElement).getPropertyValue('--c').trim());
+      copy.insertBefore(bg, copy.firstChild);
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }));
+      a.download = 'diagram-' + (i + 1) + '.svg';
+      document.body.appendChild(a); a.click(); a.remove();
+   };
+});
+</script>
 </body>
 
 </html>
