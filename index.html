@@ -335,6 +335,36 @@
       .dl { display: block; margin: 8px 0 4px auto; padding: 3px 12px; font: 600 13px Tahoma, sans-serif; direction: ltr;
          color: var(--nl); background: var(--p); border: 1px solid var(--l); border-radius: 6px; cursor: pointer }
       @media print { .dl { display: none } }
+      .mode { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0; direction: ltr;
+         font: 700 14px Tahoma, sans-serif; color: var(--nl); cursor: pointer }
+      .mode input { appearance: none; width: 42px; height: 22px; margin: 0; border-radius: 11px; background: var(--l);
+         position: relative; cursor: pointer }
+      .mode input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+         border-radius: 50%; background: #fff; transition: left .2s }
+      .mode input:checked { background: var(--g) }
+      .mode input:checked::before { left: 23px }
+      .tick { font-style: normal }
+      ol.exam .o .ok { color: inherit; font-weight: inherit; background: none }
+      ol.exam .tick, ol.exam .n { display: none }
+      ol.exam .o > span { cursor: pointer; border: 1px solid transparent; border-radius: 5px; padding: 0 6px }
+      ol.exam .o > span:hover { border-color: var(--l) }
+      ol.exam .o > span.pick { background: var(--p); border-color: var(--nl) }
+      ol.exam .o.answered > span, ol.exam.done .o > span { cursor: default }
+      ol.exam .o.answered > span:hover { border-color: transparent }
+      ol.exam.done .o > span.ok, ol.exam .o.answered > span.ok { background: var(--gp); color: var(--g); font-weight: 700 }
+      ol.exam.done .o > span.pick:not(.ok), ol.exam .o.answered > span.pick:not(.ok) { background: var(--op); color: var(--r); border-color: var(--r) }
+      ol.exam.done .o > span.pick:not(.ok)::after, ol.exam .o.answered > span.pick:not(.ok)::after { content: ' \2718' }
+      ol.exam.done .tick, ol.exam .o.answered .tick { display: inline }
+      ol.exam.done .n, ol.exam li.answered .n { display: block }
+      ol.exam .o.answered > span.ok:not(.pick)::after, ol.exam .o.answered > span.ok.pick::after { content: '' }
+      .verdict { display: block; font-weight: 700; padding: 0 6px; direction: rtl; text-align: left }
+      .verdict.yes { color: var(--g) }
+      .verdict.no { color: var(--r) }
+      .score { text-align: center; margin: 10px 0 24px; direction: rtl }
+      .score button { padding: 6px 18px; font: 700 15px 'Cairo', Tahoma, sans-serif; color: var(--nl);
+         background: var(--p); border: 1px solid var(--l); border-radius: 8px; cursor: pointer }
+      .score p { font-weight: 700; color: var(--n) }
+      @media print { .mode, .score { display: none } }
    </style>
 </head>
 
@@ -4419,6 +4449,89 @@ document.querySelectorAll('svg').forEach(function (svg, i) {
       document.body.appendChild(a); a.click(); a.remove();
    };
 });
+</script>
+<script>
+(function () {
+   var sec = document.getElementById('s8'), parts = [];
+   function toggle(label) {
+      var l = document.createElement('label');
+      l.className = 'mode';
+      l.innerHTML = '<span>Study mode</span><input type="checkbox" role="switch" aria-label="Exam mode"><span>Exam mode</span>';
+      return l;
+   }
+   var all = toggle();
+   sec.querySelector('h2').after(all);
+   var allBox = all.querySelector('input');
+
+   sec.querySelectorAll('ol.mc').forEach(function (ol) {
+      ol.querySelectorAll('.o > span.ok').forEach(function (o) {
+         o.innerHTML = o.innerHTML.replace('\u2714', '<i class="tick">\u2714</i>');
+      });
+      var qs = [].slice.call(ol.querySelectorAll('.o'));
+      var head = toggle(), box = head.querySelector('input');
+      ol.before(head);
+      var foot = document.createElement('div');
+      foot.className = 'score'; foot.hidden = true;
+      foot.innerHTML = '<p aria-live="polite"></p><button type="button"></button>';
+      ol.after(foot);
+      var out = foot.querySelector('p'), btn = foot.querySelector('button');
+
+      function count() { return ol.querySelectorAll('.pick').length; }
+      function progress() {
+         out.textContent = 'جاوبت ' + count() + ' من ' + qs.length;
+         btn.textContent = 'احسب درجتي';
+      }
+      function set(exam) {
+         box.checked = exam;
+         ol.classList.toggle('exam', exam); ol.classList.remove('done');
+         foot.hidden = !exam;
+         qs.forEach(function (q) {
+            [].forEach.call(q.children, function (o) {
+               o.classList.remove('pick');
+               q.classList.remove('answered'); q.closest('li').classList.remove('answered');
+               if (exam) { o.tabIndex = 0; o.setAttribute('role', 'button'); o.setAttribute('aria-pressed', 'false'); }
+               else { o.removeAttribute('tabindex'); o.removeAttribute('role'); o.removeAttribute('aria-pressed'); }
+            });
+         });
+         ol.querySelectorAll('.verdict').forEach(function (v) { v.remove(); });
+         progress();
+      }
+      function pick(e) {
+         var o = e.target.closest('.o > span');
+         if (!o || !ol.classList.contains('exam') || ol.classList.contains('done') || o.parentNode.classList.contains('answered')) return;
+         [].forEach.call(o.parentNode.children, function (x) {
+            x.classList.toggle('pick', x === o); x.setAttribute('aria-pressed', x === o);
+         });
+         var q = o.parentNode, li = q.closest('li'), good = o.classList.contains('ok');
+         q.classList.add('answered');
+         var v = document.createElement('div');
+         v.className = 'verdict ' + (good ? 'yes' : 'no'); v.setAttribute('role', 'status');
+         v.textContent = good ? '✔ صح' : '✘ غلط';
+         q.after(v);
+         if ([].every.call(li.querySelectorAll('.o'), function (x) { return x.classList.contains('answered'); })) li.classList.add('answered');
+         progress();
+         if (count() === qs.length) btn.onclick();
+      }
+      ol.addEventListener('click', pick);
+      ol.addEventListener('keydown', function (e) {
+         if (e.key === 'Enter' || e.key === ' ') { if (e.target.matches('.o > span')) { e.preventDefault(); pick(e); } }
+      });
+      btn.onclick = function () {
+         if (ol.classList.contains('done')) { set(true); head.scrollIntoView(); return; }
+         var right = ol.querySelectorAll('.pick.ok').length;
+         ol.classList.add('done');
+         out.textContent = 'درجتك: ' + right + ' من ' + qs.length + ' (' + Math.round(right * 100 / qs.length) + '%)' +
+            (count() < qs.length ? '، سيبت ' + (qs.length - count()) + ' من غير إجابة' : '');
+         btn.textContent = 'حاول تاني';
+      };
+      box.onchange = function () {
+         set(box.checked);
+         allBox.checked = parts.every(function (p) { return p.box.checked; });
+      };
+      parts.push({ box: box, set: set });
+   });
+   allBox.onchange = function () { parts.forEach(function (p) { p.set(allBox.checked); }); };
+})();
 </script>
 </body>
 
